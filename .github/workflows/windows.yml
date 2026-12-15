@@ -5,6 +5,9 @@ on:
     branches: [main, "claude/**"]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: windows-latest
@@ -41,3 +44,13 @@ jobs:
         with:
           name: Fang-Windows
           path: Fang-Windows.zip
+
+      # Private draft release (not public) so the zip can be fetched for sharing.
+      - name: Attach zip to draft release
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/heads/claude/')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete windows-build --yes 2>/dev/null || true
+          gh release create windows-build Fang-Windows.zip --draft --title "Fang Windows build" --notes "Unsigned Windows VST3 build of ${{ github.sha }}"
