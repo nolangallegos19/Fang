@@ -1,0 +1,43 @@
+name: Windows build
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        shell: bash
+        # Static MSVC runtime so the plugin runs without the VC++ redistributable.
+        run: cmake -B build -A x64 -DFANG_BUILD_TESTS=ON "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded$<$<CONFIG:Debug>:Debug>"
+
+      - name: Build plugin
+        run: cmake --build build --config Release --target Fang_VST3 Fang_Standalone FangTests --parallel
+
+      - name: Run offline DSP tests
+        shell: bash
+        run: |
+          exe=$(find build -name "FangTests.exe" | head -1)
+          echo "Running $exe"
+          "$exe"
+
+      - name: Package
+        shell: bash
+        run: |
+          set -e
+          out="Fang-Windows"
+          mkdir -p "$out"
+          cp -r "build/Fang_artefacts/Release/VST3/Fang.vst3" "$out/"
+          cp "build/Fang_artefacts/Release/Standalone/Fang.exe" "$out/"
+          cp .github/windows/INSTALL.txt "$out/INSTALL.txt"
+          7z a "$out.zip" "$out"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Fang-Windows
+          path: Fang-Windows.zip
