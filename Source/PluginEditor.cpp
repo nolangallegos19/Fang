@@ -3,7 +3,7 @@
 using namespace fang;
 
 FangAudioProcessorEditor::FangAudioProcessorEditor (FangAudioProcessor& p)
-    : AudioProcessorEditor (&p), processor (p), history (p), meter (p)
+    : AudioProcessorEditor (&p), fangProcessor (p), history (p), meter (p)
 {
     setLookAndFeel (&lnf);
 
@@ -76,7 +76,7 @@ FangAudioProcessorEditor::~FangAudioProcessorEditor()
 
 void FangAudioProcessorEditor::setRatio (int index)
 {
-    if (auto* prm = processor.apvts.getParameter (IDs::ratio))
+    if (auto* prm = fangProcessor.apvts.getParameter (IDs::ratio))
     {
         prm->beginChangeGesture();
         prm->setValueNotifyingHost (prm->convertTo0to1 ((float) index));
@@ -87,11 +87,11 @@ void FangAudioProcessorEditor::setRatio (int index)
 
 void FangAudioProcessorEditor::timerCallback()
 {
-    const int ratio = juce::roundToInt (processor.apvts.getRawParameterValue (IDs::ratio)->load());
+    const int ratio = juce::roundToInt (fangProcessor.apvts.getRawParameterValue (IDs::ratio)->load());
     for (int i = 0; i < (int) ratioButtons.size(); ++i)
         ratioButtons[(size_t) i].setToggleState (i == ratio, juce::dontSendNotification);
 
-    flowKnob.setColour (Colours::flow (processor.currentFlow.load()));
+    flowKnob.setColour (Colours::flow (fangProcessor.currentFlow.load()));
 }
 
 void FangAudioProcessorEditor::paint (juce::Graphics& g)

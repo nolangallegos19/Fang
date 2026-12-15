@@ -21,7 +21,7 @@ private:
     void timerCallback() override;
     void setRatio (int index);
 
-    FangAudioProcessor& processor;
+    FangAudioProcessor& fangProcessor;
     fang::FangLookAndFeel lnf; // declared before components so it outlives them
 
     fang::HistoryDisplay history;
